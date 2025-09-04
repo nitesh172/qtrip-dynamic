@@ -5,21 +5,106 @@ import config from "../conf/index.js";
 function getCityFromURL(search) {
   // TODO: MODULE_ADVENTURES
   // 1. Extract the city id from the URL's Query Param and return it
+  const params = new URLSearchParams(search);
 
+  const city = params.get("city");
+
+  return city
 }
 
 //Implementation of fetch call with a paramterized input based on city
 async function fetchAdventures(city) {
   // TODO: MODULE_ADVENTURES
   // 1. Fetch adventures using the Backend API and return the data
-
+  try {
+    const response = await fetch(`${config.backendEndpoint}/adventures?city=${city}`)
+    const adventures = await response.json()
+    return adventures
+  } catch (error) {
+    return null
+  }
 }
 
 //Implementation of DOM manipulation to add adventures for the given city from list of adventures
 function addAdventureToDOM(adventures) {
   // TODO: MODULE_ADVENTURES
   // 1. Populate the Adventure Cards and insert those details into the DOM
+  // <div class="col">
+  //           <a href="resort/">
+  //           <div class="adventure-card card">
+  //             <img src="../../assets/adventures/resort.jpg" class="card-img-top" alt="resort" />
+  //             <div class="card-body d-flex flex-column flex-md-row align-items-centers justify-content-between">
+  //               <h5 class="card-title">Resort</h5>
+  //               <p class="card-text">
+  //                 ₹1,200
+  //               </p>
+  //             </div>
+  //           </div>
+  //           </a>
+  //         </div>
+  adventures.forEach((adventure) => {
+    const {id, category, image, name, costPerHead, duration, currency } = adventure
 
+    const data = document.getElementById("data")
+
+    const card = document.createElement("div")
+    card.classList.add("col")
+
+    const a = document.createElement("a")
+    a.id = id
+    a.href = `/detail?adventure=${id}`
+    a.style.position = "relative"
+
+    const tile = document.createElement("div")
+    tile.classList.add("activity-card", "card")
+
+    const banner = document.createElement("div")
+    banner.classList.add("category-banner")
+    banner.textContent = category
+    
+    const img = document.createElement("img")
+    img.src = image
+    img.alt = id
+    img.classList.add("card-img-top")
+
+    const infoBox = document.createElement("div")
+    infoBox.classList.add("card-body", "w-100")
+
+    const info = document.createElement("div")
+    info.classList.add("d-flex", "flex-column", "flex-md-row", "align-items-center", "justify-content-between", "w-100")
+    
+    const title = document.createElement("h5")
+    title.textContent = name
+    title.classList.add("card-title")
+
+    const cost = document.createElement("p")
+    cost.textContent = `${currency === "INR" ? "₹" : "$"}${costPerHead}`
+    cost.classList.add("card-text")
+
+    const info2 = document.createElement("div")
+    info2.classList.add("d-flex", "flex-column", "flex-md-row", "align-items-center", "justify-content-between", "w-100")
+    
+    const durTitle = document.createElement("h5")
+    durTitle.textContent = "Duration"
+    durTitle.classList.add("card-title")
+
+    const dur = document.createElement("p")
+    dur.textContent = `${duration} Hours`
+    dur.classList.add("card-text")
+
+    info.append(title, cost)
+    info2.append(durTitle, dur)
+
+    infoBox.append(info, info2)
+
+    tile.append(img, infoBox)
+
+    a.append(tile, banner)
+
+    card.append(a)
+
+    data.append(card)
+  });
 }
 
 //Implementation of filtering by duration which takes in a list of adventures, the lower bound and upper bound of duration and returns a filtered list of adventures.
