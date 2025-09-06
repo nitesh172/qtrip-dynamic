@@ -35,7 +35,7 @@ function addCityToDOM(id, city, description, image) {
 
   const a = document.createElement("a")
   a.id = id
-  a.href = `pages/adventures?city=${id}`
+  a.href = `pages/adventures/?city=${id}`
 
   const tile = document.createElement("div")
   tile.classList.add("tile")

@@ -29,19 +29,6 @@ async function fetchAdventures(city) {
 function addAdventureToDOM(adventures) {
   // TODO: MODULE_ADVENTURES
   // 1. Populate the Adventure Cards and insert those details into the DOM
-  // <div class="col">
-  //           <a href="resort/">
-  //           <div class="adventure-card card">
-  //             <img src="../../assets/adventures/resort.jpg" class="card-img-top" alt="resort" />
-  //             <div class="card-body d-flex flex-column flex-md-row align-items-centers justify-content-between">
-  //               <h5 class="card-title">Resort</h5>
-  //               <p class="card-text">
-  //                 ₹1,200
-  //               </p>
-  //             </div>
-  //           </div>
-  //           </a>
-  //         </div>
   adventures.forEach((adventure) => {
     const {id, category, image, name, costPerHead, duration, currency } = adventure
 
@@ -52,7 +39,7 @@ function addAdventureToDOM(adventures) {
 
     const a = document.createElement("a")
     a.id = id
-    a.href = `/detail?adventure=${id}`
+    a.href = `/detail/?adventure=${id}`
     a.style.position = "relative"
 
     const tile = document.createElement("div")
@@ -111,14 +98,14 @@ function addAdventureToDOM(adventures) {
 function filterByDuration(list, low, high) {
   // TODO: MODULE_FILTERS
   // 1. Filter adventures based on Duration and return filtered list
-
+  return list.filter((item) => item.duration >= low && item.duration <= high) || []
 }
 
 //Implementation of filtering by category which takes in a list of adventures, list of categories to be filtered upon and returns a filtered list of adventures.
 function filterByCategory(list, categoryList) {
   // TODO: MODULE_FILTERS
   // 1. Filter adventures based on their Category and return filtered list
-
+  return list.filter((item) => !!categoryList.includes(item.category)) || []
 }
 
 // filters object looks like this filters = { duration: "", category: [] };
@@ -132,7 +119,21 @@ function filterFunction(list, filters) {
   // TODO: MODULE_FILTERS
   // 1. Handle the 3 cases detailed in the comments above and return the filtered list of adventures
   // 2. Depending on which filters are needed, invoke the filterByDuration() and/or filterByCategory() methods
+  document.getElementById("data").textContent = "";
+  document.getElementById("duration-select").value = filters["duration"]
+  const duration = filters["duration"]?.split("-").map((val) => Number(val)) || []
+  const low = duration[0]
+  const high = duration[1]
 
+  const categories = filters["category"]
+
+  if(typeof low === "number" && typeof high === "number") {
+    list = filterByDuration(list, low, high)
+  }
+
+  if(categories.length) {
+    list = filterByCategory(list, categories)
+  }
 
   // Place holder for functionality to work in the Stubs
   return list;
@@ -142,7 +143,7 @@ function filterFunction(list, filters) {
 function saveFiltersToLocalStorage(filters) {
   // TODO: MODULE_FILTERS
   // 1. Store the filters as a String to localStorage
-
+  localStorage.setItem("filters", JSON.stringify(filters))
   return true;
 }
 
@@ -151,9 +152,9 @@ function getFiltersFromLocalStorage() {
   // TODO: MODULE_FILTERS
   // 1. Get the filters from localStorage and return String read as an object
 
-
+  const filters = JSON.parse(localStorage.getItem("filters")) || { duration: "", category: [] }
   // Place holder for functionality to work in the Stubs
-  return null;
+  return filters;
 }
 
 //Implementation of DOM manipulation to add the following filters to DOM :
@@ -163,8 +164,26 @@ function getFiltersFromLocalStorage() {
 function generateFilterPillsAndUpdateDOM(filters) {
   // TODO: MODULE_FILTERS
   // 1. Use the filters given as input, update the Duration Filter value and Generate Category Pills
+  const categoriesList = document.getElementById("category-list")
+  const categories = filters["category"]
+  categories.forEach((category) => {
+    const catDiv = document.createElement("div")
+    catDiv.textContent = category
+    catDiv.classList.add("category-filter")
+    
+    const span = document.createElement("span")
+    span.textContent = "x"
+    span.style.marginLeft = "10px"
+    span.style.cursor = "pointer"
 
+    span.addEventListener("click", () => clearParticularCategory(category))
+
+    catDiv.appendChild(span)
+
+    categoriesList.append(catDiv)
+  })
 }
+
 export {
   getCityFromURL,
   fetchAdventures,
