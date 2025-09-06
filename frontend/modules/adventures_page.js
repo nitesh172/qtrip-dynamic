@@ -39,7 +39,7 @@ function addAdventureToDOM(adventures) {
 
     const a = document.createElement("a")
     a.id = id
-    a.href = `/detail/?adventure=${id}`
+    a.href = `detail/?adventure=${id}`
     a.style.position = "relative"
 
     const tile = document.createElement("div")
